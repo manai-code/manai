@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OpportunityStatus {
+  NEW
+  ANALYZING
+  ANALYZED
+  AWAITING_APPROVAL
+  NEGOTIATING
+  ACCEPTED
+  DECLINED
+  CLOSED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  EXECUTED
+  FAILED
+}
+
+model Creator {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  email     String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  brands        Brand[]
+  contacts      Contact[]
+  opportunities Opportunity[]
+  drafts        Draft[]
+  approvals     ApprovalRequest[]
+  aiRuns        AiRun[]
+}
+
+model Brand {
+  id        String   @id @default(cuid())
+  creatorId String
+  name      String
+  website   String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  creator       Creator        @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  contacts      Contact[]
+  opportunities Opportunity[]
+
+  @@unique([creatorId, name])
+  @@index([creatorId])
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  creatorId String
+  brandId   String
+  name      String
+  email     String?
+  role      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  creator       Creator        @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  brand         Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  opportunities Opportunity[]
+
+  @@index([creatorId])
+  @@index([brandId])
+}
+
+model Opportunity {
+  id                String             @id @default(cuid())
+  creatorId         String
+  brandId           String
+  contactId         String?
+  title             String
+  status            OpportunityStatus  @default(NEW)
+  sourceText        String?
+  budgetAmount      Decimal?           @db.Decimal(12, 2)
+  currency          String             @default("INR")
+  deliverables      String?
+  deadline          DateTime?
+  usageRights       String?
+  exclusivity       String?
+  requirements      String?
+  estimatedValue    Decimal?           @db.Decimal(12, 2)
+  confidence        Float?
+  recommendedAction String?
+  analysisSummary   String?
+  riskLevel         RiskLevel?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  creator   Creator           @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  brand     Brand             @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  contact   Contact?          @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  drafts    Draft[]
+  approvals ApprovalRequest[]
+  aiRuns    AiRun[]
+
+  @@index([creatorId])
+  @@index([brandId])
+  @@index([creatorId, status])
+}
+
+model Draft {
+  id            String   @id @default(cuid())
+  creatorId     String
+  opportunityId String
+  body          String
+  createdAt     DateTime @default(now())
+
+  creator     Creator     @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId])
+  @@index([opportunityId])
+}
+
+model ApprovalRequest {
+  id            String         @id @default(cuid())
+  creatorId     String
+  opportunityId String?
+  agentId       String
+  actionType    String
+  riskLevel     RiskLevel
+  payload       Json
+  status        ApprovalStatus @default(PENDING)
+  createdAt     DateTime       @default(now())
+  approvedAt    DateTime?
+  rejectedAt    DateTime?
+  executedAt    DateTime?
+  approvedBy    String?
+
+  creator     Creator      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([creatorId])
+  @@index([creatorId, status])
+}
+
+model AiRun {
+  id            String   @id @default(cuid())
+  creatorId     String
+  opportunityId String?
+  agent         String
+  model         String
+  input         Json
+  output        Json?
+  toolsUsed     Json?
+  status        String
+  latencyMs     Int?
+  tokenUsage    Json?
+  error         String?
+  createdAt     DateTime @default(now())
+
+  creator     Creator      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([creatorId])
+  @@index([opportunityId])
+}

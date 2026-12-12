@@ -1,0 +1,17 @@
+node_modules
+.pnpm-store
+.next
+dist
+.turbo
+.DS_Store
+.env
+.env.local
+.env.*.local
+*.log
+coverage
+.vercel
+.idea
+.vscode/*
+!.vscode/extensions.json
+prisma/*.db
+**/*.tsbuildinfo

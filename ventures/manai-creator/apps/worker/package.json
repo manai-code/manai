@@ -1,0 +1,20 @@
+{
+  "name": "@manai/worker",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@manai/ai": "workspace:*",
+    "@manai/config": "workspace:*",
+    "bullmq": "^5.44.0",
+    "ioredis": "^5.6.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

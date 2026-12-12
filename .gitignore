@@ -1,17 +1,7 @@
-# Dependencies and build output
-node_modules/
-.next/
-out/
-
-# Local environment secrets
+node_modules
+.pnpm-store
+.DS_Store
 .env
 .env.local
 .env.*.local
-
-# Supabase local development state
-supabase/.temp/
-supabase/.branches/
-
-# Editor and operating-system files
-.DS_Store
-.cursor/
+*.log

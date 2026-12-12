@@ -1,0 +1,22 @@
+{
+  "name": "manai",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "devDependencies": {
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @manai/web dev",
+    "dev:worker": "pnpm --filter @manai/worker dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @manai/db generate",
+    "db:migrate": "pnpm --filter @manai/db migrate",
+    "db:push": "pnpm --filter @manai/db push",
+    "db:studio": "pnpm --filter @manai/db studio",
+    "db:seed": "pnpm --filter @manai/db seed"
+  }
+}
